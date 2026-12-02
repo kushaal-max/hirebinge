@@ -2,14 +2,14 @@
 
 > *Hire the way you binge: one more, then one more.*
 
-Next.js website for **hirebinge** featuring the entry preference selector pop-up (**Individual**, **College**, **Company**), the exact **DejaVu Sans Condensed** typography from the brochures, MongoDB persistence configured via `.env`, a protected `/admin` control center, and a credential-gated `/portal` for Companies (Paid Dashboard) and Applicants.
+Next.js platform for **hirebinge** featuring the entry preference selector pop-up (**Candidate** / **Company**), **DejaVu Sans Condensed** brochure typography, MongoDB persistence via `.env` (with automatic Local Preview fallback when `MONGODB_URI` is empty), a credential-gated `/portal` for Companies (Paid Dashboard) and Applicants, and a protected `/admin` control center.
 
 ## Setup
 
-1. **Configure `.env`**:
+1. **Configure `.env`** (see `.env.example`):
 
    ```env
-   MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/hirebinge?retryWrites=true&w=majority
+   MONGODB_URI=
    MONGODB_DB=hirebinge
 
    ADMIN_EMAIL=admin@hirebinge.in
@@ -18,10 +18,11 @@ Next.js website for **hirebinge** featuring the entry preference selector pop-up
    PORTAL_SESSION_SECRET=another-long-random-hex-secret
    ```
 
+   *(Leave `MONGODB_URI` blank to run locally with `.hirebinge-local-db.json` seeded data.)*
+
 2. **Run the development server**:
 
    ```bash
-   export PATH="$HOME/.local/node/bin:$PATH"
    npm run dev
    ```
 
@@ -29,13 +30,12 @@ Next.js website for **hirebinge** featuring the entry preference selector pop-up
 
 ## Routes & API Endpoints
 
-- `/` — Home overview with minimal **Select your role** pop-up (**Individual**, **College**, **Company**)
-- `/individual` and `/apply` — Talent application form with **Pre-Save Draft** (`pre_saved`) & **Submit** (`pending`) (`POST /api/individual` → `individual_applications`)
-- `/college` — College tech club partnership portal & request form (`POST /api/college` → `college_partnerships`)
-- `/company` — Company hiring queue & role intake form (`POST /api/company` → `company_requests` + `companies`)
-- `/portal` — **Credential Portal** for Companies (Paid Dashboard: Paid status, Requirements, Applications, Vetted Pool, Hired) & Candidates (Pre-Saved / Applied profile, Matches, Credential password)
-- `/admin` — **Admin Panel** secured by `.env` credentials (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`):
-  - Manage Apply data (`pre_saved`, `pending`, `vetted`, `saved_pool`, `shortlisted`, `hired`, `archived`)
-  - Manage Companies (Company A, B, C...), Paid plans, and Requirements (`/api/admin/companies`, `/api/admin/requirements`)
-  - Issue, copy, email (`mailto:`), reset, suspend, and revoke Portal Credentials (`/api/admin/credentials`)
-  - Assign & track Candidate ↔ Company Requirement matches & Hires (`/api/admin/matches`)
+- `/` — Home overview with **Select your role** pop-up and direct **Candidate Request** / **Company Request** CTAs
+- `/individual` and `/apply` — Candidate application request form with **Pre-Save Draft** (`pre_saved`) & **Submit** (`pending`) (`POST /api/individual`)
+- `/company` — Company talent queue & hiring request form (`POST /api/company`)
+- `/portal` — **Credential Portal** for Companies (Paid Dashboard, Requirements, Shortlisted/Hired candidates) & Applicants (Saved / Pre-Saved application, Matches, Password change)
+- `/admin` — **Admin Panel** secured by `.env` credentials:
+  - **Analytics**: Pipeline overview and clickable company metrics
+  - **Requests**: Candidate Requests & Company Requests with inline candidate tick checklists
+  - **Companies**: Vertical company selector displaying per-company data, analytics, paid status, and requirements
+  - **Credentials**: Separate salted `scrypt16k` encrypted credential issuing, reset, copy/email invites, suspend, and revoke (`/api/admin/credentials`)
